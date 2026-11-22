@@ -595,6 +595,7 @@ void CHwCheck::clear_eeprom_if_requested(front_panel_version_t fp_version)
 
             printf("Clear Lua scripts\n");
             // Loop through and add all valid lua scripts
+            uint32_t state = save_and_disable_interrupts();
             for (uint8_t index = 0; index < lua_script_count(); index++)
             {
                 if (lua_scripts[index].writeable)
@@ -603,6 +604,7 @@ void CHwCheck::clear_eeprom_if_requested(front_panel_version_t fp_version)
                     flash_range_erase(lua_scripts[index].start - XIP_BASE, lua_scripts[index].end - lua_scripts[index].start);
                 }   
             }
+            restore_interrupts(state);
 
             hagl_clear(_hagl_backend);
             put_text("User settings in", 0, 0, hagl_color(_hagl_backend, 0xFF, 0xFF, 0xFF));
