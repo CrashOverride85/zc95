@@ -55,7 +55,7 @@ CBtGatt::CBtGatt(CRoutineOutput *routine_output, std::vector<CRoutines::Routine>
     _saved_settings = saved_settings;
 
     // get routine config
-    _routine_id = find_routine_by_name_and_set_config("DirectControl"); // populates _routine_conf
+    _routine_id = find_routine_by_name_and_set_config("(!)DirectControl"); // populates _routine_conf
     memset(_connected_device_address, 0, sizeof(_connected_device_address));
 }
 
@@ -655,18 +655,21 @@ void CBtGatt::routine_run(bool run)
 
 int8_t CBtGatt::find_routine_by_name_and_set_config(std::string name)
 {
+    printf("find_routine_by_name_and_set_config: looking for: %s\n", name.c_str());
     for (uint8_t idx=0; idx < _routines.size(); idx++)
     {
-        CRoutines::Routine routine = _routines[idx];
-        CRoutine* routine_ptr = routine.routine_maker(routine.param);
-        routine_ptr->get_routine_config(&_routine_conf); // Note _routine_conf class variable
-        delete routine_ptr;
-
-        if (std::string(_routine_conf.name) == name)
+        if (_routines[idx].script_name == name)
         {
             _routine_id = idx;
+            printf("find_routine_by_name_and_set_config: found at index %d\n", idx);
+
+            CRoutines::Routine routine = _routines[idx];
+            CRoutine* routine_ptr = routine.routine_maker(routine.param);
+            routine_ptr->get_routine_config(&_routine_conf); // Note _routine_conf class variable
+            delete routine_ptr;
+            
             return _routine_id;
-        }   
+        }
     }
 
     printf("find_routine_by_name_and_set_config: ERROR: [%s] not found - things will not work well!\n", name.c_str());
