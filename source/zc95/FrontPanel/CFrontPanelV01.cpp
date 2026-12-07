@@ -58,7 +58,7 @@ void CFrontPanelV01::process(bool always_update)
         {
             rot_encoder_process(buffer, ROT_A, ROT_B);
 
-            if (abs(_adjust_value < 100))
+            if (abs(_adjust_value) < 100)
                 _adjust_value += _rot_encoder.get_rotary_encoder_change();
 
             _last_port_exp_read = buffer;

@@ -244,7 +244,7 @@ void CFrontPanelV02::process(bool always_update)
             _buttons_pressed_since_check |= (_last_port_exp_read & ~buffer);
             rot_encoder_process(buffer, port_exp_pin_t::ROT_A, port_exp_pin_t::ROT_B);
 
-            if (abs(_adjust_value < 100))
+            if (abs(_adjust_value) < 100)
                 _adjust_value += _rot_encoder.get_rotary_encoder_change();
 
             _last_port_exp_read = buffer;
