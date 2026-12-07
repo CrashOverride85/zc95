@@ -399,11 +399,32 @@ void CMessageProcessor::delete_lua_scripts(StaticJsonDocument<MAX_WS_MESSAGE_SIZ
 void CMessageProcessor::send_pattern_list(StaticJsonDocument<MAX_WS_MESSAGE_SIZE> *doc)
 {
     int msg_count = (*doc)["MsgId"];
-    DynamicJsonDocument response_message(4096);
+
+    size_t count = 0;
+    size_t name_bytes = 0;
+
+    for (const CRoutines::Routine &routine : _routines)
+    {
+        if ((routine.audio_mode == audio_mode_t::OFF || routine.audio_mode == audio_mode_t::AUDIO_INTENSITY) &&
+            !routine.hidden)
+        {
+            count++;
+            name_bytes += routine.script_name.size() + 1;
+        }
+    }
+
+    const size_t capacity =
+        JSON_OBJECT_SIZE(4) +		// Type, MsgId, Patterns, Result
+        JSON_ARRAY_SIZE(count) +
+        count * JSON_OBJECT_SIZE(2) +	// Id, Name
+        name_bytes +			// copied name strings
+        256;				// slack
+
+    DynamicJsonDocument response_message(capacity);
 
     response_message["Type"] = "PatternList";
     response_message["MsgId"] = msg_count;
-    
+
     JsonArray patterns = response_message.createNestedArray("Patterns");
 
     int index=0;
@@ -428,6 +449,15 @@ void CMessageProcessor::send_pattern_list(StaticJsonDocument<MAX_WS_MESSAGE_SIZE
     }
 
     response_message["Result"] = "OK";
+
+    if (response_message.overflowed())
+    {
+        response_message.clear();
+        response_message["Type"]   = "PatternDetail";
+        response_message["MsgId"]  = msg_count;
+        response_message["Result"] = "ERROR";
+        response_message["Error"]  = "Insufficient memory to generate response";
+    }
 
     std::string generatedJson;
     serializeJson(response_message, generatedJson);
