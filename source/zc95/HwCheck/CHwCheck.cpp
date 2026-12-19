@@ -154,6 +154,9 @@ void CHwCheck::check_part1()
         }
     }
 
+    if (ok)
+        _zc624_comms->exit_bootloader();
+
     front_panel_version_t fp_version = front_panel_version_t::UNKNOWN;
     if (_hal->front_panel() != NULL)
         fp_version = _hal->front_panel()->verion();
