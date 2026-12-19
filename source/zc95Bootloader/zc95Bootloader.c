@@ -776,6 +776,9 @@ void process_message(uint8_t* message)
     else if (!strcmp(message, "95:07"))
         handle_zc95_menu_entry(MENU_OPT_LAUNCH_FW);
 
+    else if (!strcmp(message, "624:07"))
+        handle_zc624_menu_entry(MENU_OPT_LAUNCH_FW);
+
     else // unknown message (in this version)
         // NAK would seem like a good thing to send, but that's also how 
         // XMODEM transfers are started, so probably not good choice

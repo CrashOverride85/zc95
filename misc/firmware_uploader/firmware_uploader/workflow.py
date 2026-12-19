@@ -17,7 +17,9 @@ EXPECTED_MAGICS = {
 }
 FIRST_COMMAND = "95:05"
 SECOND_COMMAND = "624:05"
-FINAL_COMMAND = "95:07"
+FIRST_FINAL_COMMAND = "95:07"
+SECOND_FINAL_COMMAND = "624:07"
+
 
 LogCallback = Callable[[str], None]
 ProgressCallback = Callable[[int], None]
@@ -132,8 +134,10 @@ def run_upload_workflow(
                 else None,
                 log=log,
             )
-
-        client.send_framed_message(FINAL_COMMAND, log=log)
+        # first restart zc624
+        client.send_framed_message(SECOND_FINAL_COMMAND, log=log)
+        # final restart zc95
+        client.send_framed_message(FIRST_FINAL_COMMAND, log=log)
 
     if progress is not None:
         progress(100)
